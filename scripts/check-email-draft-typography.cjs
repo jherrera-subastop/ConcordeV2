@@ -90,4 +90,4 @@ assert(renderSection(standard).includes("line-height:22px;"));
 const original = EMAILS.find(e => e.id === "oferta-publicada-vendedor");
 assert(original.sections.filter(s => s.type === "text").every(s => renderSection(s).includes("font-size:16px;")),
   "The production tutorial must keep its original 16px body");
-console.log(`PASS: ${bodies} body sections across five drafts use 14px/22px inline; explicit benefit price hierarchy verified; other headings, labels, CTAs and copy preserved; production tutorial unchanged.`);
+console.log(`PASS: ${bodies} body sections across seven drafts use 14px/22px inline; explicit benefit price hierarchy verified; other headings, labels, CTAs and copy preserved; production tutorial unchanged.`);

@@ -19,7 +19,7 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
   return <div style={{ minHeight: "100vh", background: "#fff", color: "var(--ui-ink)", fontFamily: "var(--vmc-font-display, 'Plus Jakarta Sans', sans-serif)" }}>
     <Header active="correos" />
     <main style={{ maxWidth: 1120, margin: "0 auto", padding: "32px 20px 80px" }}>
-      <Link href="/correos/borradores" style={{ color: "var(--ui-accent)", fontSize: 13 }}>← Los cinco correos</Link>
+      <Link href="/correos/borradores" style={{ color: "var(--ui-accent)", fontSize: 13 }}>← Borradores de correo</Link>
       <h1 style={{ fontSize: 25, margin: "20px 0 16px", letterSpacing: "-0.02em" }}>{draft.name}</h1>
       <dl style={{ margin: "0 0 20px", fontSize: 14, lineHeight: 1.6 }}>
         <dt style={{ fontWeight: 800 }}>Asunto</dt><dd style={{ margin: "0 0 8px" }}>{draft.subject}</dd>
@@ -49,7 +49,7 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
           bannerTitle={draft.bannerTitle} initialPreset={draft.preset} initialComparing={false}
           categoria={draft.category} estado={ready ? "listo" : "pendiente"} estadoLabel={ready ? "Listo para desarrollo" : undefined}
           nota={ready ? null : "Validar los puntos de arriba antes de usar. Este borrador no está en el catálogo de producción."}
-          nav={<nav key={draft.id} aria-label="Recorrer los cinco borradores" style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 20, fontSize: 13 }}>
+          nav={<nav key={draft.id} aria-label="Recorrer los borradores" style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 20, fontSize: 13 }}>
             {index > 0 && <Link href={`/correos/borradores/${EMAIL_DRAFTS[index - 1].id}`}>← Anterior</Link>}
             <span>{index + 1} de {EMAIL_DRAFTS.length}</span>
             {index < EMAIL_DRAFTS.length - 1 && <Link href={`/correos/borradores/${EMAIL_DRAFTS[index + 1].id}`}>Siguiente →</Link>}

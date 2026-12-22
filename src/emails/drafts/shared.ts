@@ -94,7 +94,7 @@ export function renderDraftBase(draft: EmailDraft): string {
   const originalBody = draft.sections.map(renderSection).join("\n");
   const body = draft.sections.map(renderDraftSection).join("\n");
   const html = generateEmail(draft.sections, draft.subject).replace(originalBody, body);
-  const legalHero = draft.id === "condiciones-aviso-previo" || draft.id === "condiciones-vigentes";
+  const legalHero = draft.id === "condiciones-aviso-previo" || draft.id === "condiciones-vigentes" || draft.id.startsWith("incumplimiento-basic-");
   const bodyClass = legalHero ? "vmc-email-draft vmc-email-draft-legal" : "vmc-email-draft";
   return html
     .replace("<body ", `<body class="${bodyClass}" `)

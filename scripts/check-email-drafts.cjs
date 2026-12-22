@@ -15,10 +15,10 @@ const { linkDraftHelpButton, DRAFT_HELP_URL } = require("../src/emails/drafts/he
 const { generateEmail } = require("../src/emails/prodEmailTemplates.ts");
 const { EMAILS } = require("../src/emails/prodEmails.ts");
 const { BANNER_OPTIONS, FOOTER_OPTIONS } = require("../src/emails/headerSwap.ts");
-assert.equal(EMAIL_DRAFTS.length, 5);
-assert.equal(new Set(EMAIL_DRAFTS.map(d=>d.id)).size, 5);
+assert.equal(EMAIL_DRAFTS.length, 7);
+assert.equal(new Set(EMAIL_DRAFTS.map(d=>d.id)).size, 7);
 assert.deepEqual(EMAIL_DRAFTS.filter(d => isDraftReadyForDevelopment(d.id)).map(d => d.id), ["valorizacion-publicacion", "publicacion-revision", "publicacion-exitosa"], "Only the three emails validated by Julio are ready for development");
-assert.deepEqual(EMAIL_DRAFTS.filter(d => !isDraftReadyForDevelopment(d.id)).map(d => d.id), ["condiciones-aviso-previo", "condiciones-vigentes"], "Both legal notices must remain pending");
+assert.deepEqual(EMAIL_DRAFTS.filter(d => !isDraftReadyForDevelopment(d.id)).map(d => d.id), ["condiciones-aviso-previo", "condiciones-vigentes", "incumplimiento-basic-comprador", "incumplimiento-basic-vendedor"], "Terms and Basic report notices must remain pending");
 assert.equal(isDraftReadyForDevelopment("unknown-email"), false);
 assert.deepEqual(EMAIL_DRAFTS.filter(d => isDraftReadyForDevelopment(d.id)).map(d => d.trigger), [
   "Cuando el usuario termina la valorización de su vehículo y la guarda.",
@@ -30,7 +30,17 @@ for (const d of EMAIL_DRAFTS) {
   assert(d.pending.length > 0);
   assert(BANNER_OPTIONS.some(b=>b.id===d.preset.banner));
   assert(FOOTER_OPTIONS.some(b=>b.id===d.preset.footer));
-  assert.equal(d.sections.filter(s=>s.type==="cta").length, 1);
+  const basicReport = d.id.startsWith("incumplimiento-basic-");
+  assert.equal(d.sections.filter(s=>s.type==="cta").length, basicReport ? 0 : 1);
+  if (basicReport) {
+    const role = d.id.endsWith("comprador") ? "comprador" : "vendedor";
+    assert(d.subject.includes(`como ${role}`));
+    assert(d.sections.some(s => s.content.text?.includes(`responsabilidades como ${role}`)));
+    assert(d.sections.some(s => s.content.text?.includes("{{motivo_disputa}}")));
+    assert(d.sections.some(s => s.content.text?.includes("tres (3) días hábiles")));
+    assert(d.pending.some(note => note.includes("Reply-To")));
+    assert.equal(d.trigger, undefined);
+  }
   const html = renderDraft(d);
   if (d.trigger) {
     assert(!html.includes(d.trigger), "Development trigger leaked into recipient-facing HTML");
@@ -50,10 +60,10 @@ for (const d of EMAIL_DRAFTS) {
   const mainTitleCount = html.split("</head>")[1].split(d.bannerTitle).length - 1;
   assert.equal(mainTitleCount, 1, "Banner title duplicated in body");
   assert(/class="vmc-email-draft(?: vmc-email-draft-legal)?"/.test(renderDraftBase(d)));
-  if (d.id !== "publicacion-revision" && d.id !== "valorizacion-publicacion") assert(html.includes("{{url_"));
+  if (!basicReport && d.id !== "publicacion-revision" && d.id !== "valorizacion-publicacion") assert(html.includes("{{url_"));
   const greeting = d.sections.find(section => section.type === "text");
-  assert.equal(greeting.content.text.replace(/__/g, ""), "Hola, {{nombre}}", "All five drafts need the personalized greeting");
-  assert(/<strong[^>]*>Hola, \{\{nombre\}\}<\/strong>/.test(html), "The complete greeting must be bold in all five drafts");
+  assert.equal(greeting.content.text.replace(/__/g, ""), "Hola, {{nombre}}", "All drafts need the personalized greeting");
+  assert(/<strong[^>]*>Hola, \{\{nombre\}\}<\/strong>/.test(html), "The complete greeting must be bold in all drafts");
   for (const footer of [...FOOTER_OPTIONS.map(option => option.id), "original"]) {
     const variantHtml = renderDraft({ ...d, preset: { ...d.preset, footer } });
     const helpLinks = (variantHtml.match(/<a\b[^>]*>[\s\S]*?<\/a>/g) || []).filter(anchor => anchor.replace(/<[^>]*>/g, "").trim() === "¡Vamos!");
@@ -234,7 +244,7 @@ for (const notice of legal) {
   assert(!noticeHtml.includes(">>vmc<"), "A reconstructed legacy wordmark leaked into legal notice");
   assert(noticeHtml.includes("font-size:24px !important; line-height:1.2 !important"));
 }
-for (const draft of EMAIL_DRAFTS.filter(d => !d.id.startsWith("condiciones"))) {
+for (const draft of EMAIL_DRAFTS.filter(d => !d.id.startsWith("condiciones") && !d.id.startsWith("incumplimiento-basic-"))) {
   assert(renderDraftBase(draft).includes('class="vmc-email-draft"'), "Legal hero styling must not affect other drafts");
 }
 assert.equal(effectiveNotice.subject, "Nuestras nuevas Condiciones y Términos ya están vigentes.");
@@ -272,4 +282,4 @@ assert(!/si este paso aplica|si aplica|si corresponde/i.test(effectiveHtml), "An
 assert(effectiveNotice.pending.some(note=>note.includes("nueva versión final") && note.includes("entrada en vigencia real")));
 assert(effectiveNotice.pending.some(note=>note.includes("flujo de aceptación") && note.includes("ventana automática") && note.includes("«Aceptar»")));
 for (const note of effectiveNotice.pending) assert(!effectiveHtml.includes(note), "Pre-send verification notes leaked into the email body");
-console.log("PASS: 5 drafts; separate from "+EMAILS.length+" production templates; real banners; 1 CTA each; preheaders; pending variables; no duplicate headlines; legal/review guards.");
+console.log("PASS: 7 drafts; separate from "+EMAILS.length+" production templates; real banners; explicit CTA rules; preheaders; pending variables; no duplicate headlines; legal/review guards.");

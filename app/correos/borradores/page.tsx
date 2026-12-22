@@ -6,16 +6,16 @@ import { EMAIL_DRAFTS, isDraftReadyForDevelopment, renderDraft } from "@/src/ema
 export default function BorradoresPage(): JSX.Element {
   const groups = [
     { id: "listos", title: "Listos para desarrollo", description: "Valorización, revisión y publicación: revisados y validados por Julio.", ready: true },
-    { id: "pendientes", title: "Pendientes de revisión", description: "Los dos correos de condiciones y términos siguen pendientes de validación.", ready: false },
+    { id: "pendientes", title: "Pendientes de revisión", description: "Condiciones y términos y avisos de incumplimiento Basic para comprador y vendedor.", ready: false },
   ];
   return <div style={{ minHeight: "100vh", background: "#fff", color: "var(--ui-ink)", fontFamily: "var(--vmc-font-display, 'Plus Jakarta Sans', sans-serif)" }}>
     <Header active="correos" />
     <main style={{ maxWidth: 1120, margin: "0 auto", padding: "32px 20px 80px" }}>
       <Link href="/correos" style={{ color: "var(--ui-accent)", fontSize: 13 }}>← Correos</Link>
-      <h1 style={{ fontSize: 28, margin: "20px 0 8px", letterSpacing: "-0.02em" }}>Cinco correos</h1>
+      <h1 style={{ fontSize: 28, margin: "20px 0 8px", letterSpacing: "-0.02em" }}>Borradores de correo</h1>
       <p style={{ color: "var(--ui-body)", lineHeight: 1.6, maxWidth: 760, marginBottom: 28 }}>
         Asuntos, títulos, banners y cuerpo integrados con las plantillas reales de Concorde.
-        Tres listos para desarrollo y dos pendientes de revisión. Separados del catálogo de producción; no habilitan envíos.
+        Separados del catálogo de producción; no habilitan envíos.
       </p>
       {groups.map(group => <section key={group.id} aria-labelledby={`${group.id}-title`} style={{ marginTop: group.ready ? 0 : 48 }}>
         <h2 id={`${group.id}-title`} style={{ fontSize: 22, margin: "0 0 8px" }}>{group.title} <span style={{ color: "var(--ui-muted)", fontSize: 16 }}>· {EMAIL_DRAFTS.filter(draft => isDraftReadyForDevelopment(draft.id) === group.ready).length}</span></h2>
